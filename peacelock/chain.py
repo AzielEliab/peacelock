@@ -130,7 +130,10 @@ def _read_receipts(path: Path) -> list[Receipt]:
         if not line:
             continue
         try:
-            receipts.append(Receipt.from_dict(json.loads(line)))
+            row = json.loads(line)
+            if not isinstance(row, dict):
+                raise TypeError("ledger row is not a JSON object")
+            receipts.append(Receipt.from_dict(row))
         except (ValueError, TypeError, KeyError, PeaceLockError) as exc:
             raise LedgerError(
                 f"LEDGER-CORRUPT: ledger line {index + 1} is not a valid receipt ({type(exc).__name__}). "
